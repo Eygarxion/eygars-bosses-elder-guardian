@@ -1,0 +1,25 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.eygarxion.eygarsbosses.elderguardian.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ElderGuardianMixin",
+    "EntityAccessor",
+    "GuardianInvoker",
+    "GuardianMixin",
+    "MonumentBuildingMixin",
+    "OceanMonumentStructureMixin",
+    "ProjectileMixin",
+    "ProjectileUtilMixin",
+    "StructurePieceAccessor",
+    "WorldGenDecorationMixin",
+    "WorldGenRegionMixin"
+  ],
+  "client": [
+    "EntityRenderDispatcherMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
