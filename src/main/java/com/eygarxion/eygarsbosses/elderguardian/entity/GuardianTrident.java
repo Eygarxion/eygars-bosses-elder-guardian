@@ -1,8 +1,9 @@
 package com.eygarxion.eygarsbosses.elderguardian.entity;
 
-import com.eygarxion.eygarsbosses.elderguardian.boss.GuardianBody;
 import com.eygarxion.eygarsbosses.elderguardian.boss.GuardianAccess;
+import com.eygarxion.eygarsbosses.elderguardian.boss.GuardianBody;
 import com.eygarxion.eygarsbosses.elderguardian.registry.ModRegistry;
+
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -26,15 +27,11 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.PartEntity;
 
-/**
- * A trident the Elder Guardian summons by its shoulders. It hangs there a moment, its point turned to its target,
- * then flies at it, turning only so fast - a quick sidestep or a pillar beats it. It is gone on a block, a hit or
- * after a few seconds, and never leaves an item behind.
- */
 public class GuardianTrident extends Projectile {
-    private static final EntityDataAccessor<Boolean> FLYING = SynchedEntityData.defineId(GuardianTrident.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> FLYING =
+            SynchedEntityData.defineId(GuardianTrident.class, EntityDataSerializers.BOOLEAN);
     static final double SPEED = 0.95;
-    static final float TURN = (float) Math.toRadians(3.2);     // per tick
+    static final float TURN = (float) Math.toRadians(3.2);
     static final int LIFE = 90;
 
     private int targetId = -1, side, hold, life;
@@ -47,26 +44,41 @@ public class GuardianTrident extends Projectile {
         this.noPhysics = true;
     }
 
-    public GuardianTrident(Level level, ElderGuardian owner, LivingEntity target, int side, double up, double out, int hold, float damage) {
+    public GuardianTrident(
+            Level level,
+            ElderGuardian owner,
+            LivingEntity target,
+            int side,
+            double up,
+            double out,
+            int hold,
+            float damage) {
         this(ModRegistry.GUARDIAN_TRIDENT.get(), level);
         setOwner(owner);
         this.targetId = target.getId();
-        this.side = side; this.up = up; this.out = out; this.hold = hold; this.damage = damage;
+        this.side = side;
+        this.up = up;
+        this.out = out;
+        this.hold = hold;
+        this.damage = damage;
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder b) { b.define(FLYING, false); }
+    protected void defineSynchedData(SynchedEntityData.Builder b) {
+        b.define(FLYING, false);
+    }
 
-    public boolean flying() { return this.entityData.get(FLYING); }
+    public boolean flying() {
+        return this.entityData.get(FLYING);
+    }
 
-    /** where it hangs beside the guardian's shoulder */
     public Vec3 anchor(GuardianBody b) {
         Entity o = getOwner();
         if (o == null) return position();
         Vec3 sh = b != null ? b.shoulder(side) : null;
         if (sh == null) sh = o.position().add(0, 4, 0);
         double r = Math.toRadians(o.getYRot());
-        Vec3 right = new Vec3(-Math.cos(r), 0, -Math.sin(r));          // its right side
+        Vec3 right = new Vec3(-Math.cos(r), 0, -Math.sin(r));
         return sh.add(right.scale(side == 0 ? out : -out)).add(0, up, 0);
     }
 
@@ -85,37 +97,55 @@ public class GuardianTrident extends Projectile {
     public void tick() {
         super.tick();
         if (level().isClientSide) {
-            if (flying() && tickCount % 2 == 0) level().addParticle(ParticleTypes.BUBBLE, getX(), getY(), getZ(), 0, 0, 0);
-            else if (!flying() && tickCount % 3 == 0) level().addParticle(ParticleTypes.GLOW, getX(), getY(), getZ(), 0, 0.01, 0);
+            if (flying() && tickCount % 2 == 0)
+                level().addParticle(ParticleTypes.BUBBLE, getX(), getY(), getZ(), 0, 0, 0);
+            else if (!flying() && tickCount % 3 == 0)
+                level().addParticle(ParticleTypes.GLOW, getX(), getY(), getZ(), 0, 0.01, 0);
             return;
         }
         Entity o = getOwner();
         LivingEntity t = target();
-        if (o == null || !o.isAlive() || ++life > LIFE + hold) { vanish(); return; }
+        if (o == null || !o.isAlive() || ++life > LIFE + hold) {
+            vanish();
+            return;
+        }
         if (!flying()) {
-            // hanging by the shoulder, point on the target
             GuardianBody b = o instanceof GuardianAccess g ? g.eygarsGuardian$body() : null;
             Vec3 at = anchor(b);
             setPos(at.x, at.y, at.z);
-            Vec3 aim = (t != null ? t.getBoundingBox().getCenter() : at.add(o.getLookAngle())).subtract(at);
+            Vec3 aim =
+                    (t != null ? t.getBoundingBox().getCenter() : at.add(o.getLookAngle()))
+                            .subtract(at);
             if (aim.lengthSqr() > 1e-6) aimAt(aim);
             if (life >= hold) {
                 dir = aim.lengthSqr() > 1e-6 ? aim.normalize() : o.getLookAngle();
                 this.entityData.set(FLYING, true);
-                level().playSound(null, getX(), getY(), getZ(), SoundEvents.TRIDENT_THROW.value(), SoundSource.HOSTILE, 1.5f, 1.0f);
+                level().playSound(
+                                null,
+                                getX(),
+                                getY(),
+                                getZ(),
+                                SoundEvents.TRIDENT_THROW.value(),
+                                SoundSource.HOSTILE,
+                                1.5f,
+                                1.0f);
             }
             return;
         }
-        // homing, with a limited turn
+
         if (t != null) {
             Vec3 want = t.getBoundingBox().getCenter().subtract(position()).normalize();
             double a = Math.acos(Mth.clamp(dir.dot(want), -1, 1));
-            if (a > 1e-4) dir = dir.add(want.subtract(dir).scale(Math.min(1.0, TURN / a))).normalize();
+            if (a > 1e-4)
+                dir = dir.add(want.subtract(dir).scale(Math.min(1.0, TURN / a))).normalize();
         }
         Vec3 mv = dir.scale(SPEED);
         setDeltaMovement(mv);
         HitResult hr = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
-        if (hr.getType() != HitResult.Type.MISS) { onHit(hr); if (isRemoved()) return; }
+        if (hr.getType() != HitResult.Type.MISS) {
+            onHit(hr);
+            if (isRemoved()) return;
+        }
         setPos(getX() + mv.x, getY() + mv.y, getZ() + mv.z);
         aimAt(mv);
     }
@@ -132,26 +162,48 @@ public class GuardianTrident extends Projectile {
         Entity e = r.getEntity();
         Entity o = getOwner();
         e.hurt(damageSources().trident(this, o == null ? this : o), damage);
-        level().playSound(null, getX(), getY(), getZ(), SoundEvents.TRIDENT_HIT, SoundSource.HOSTILE, 1.5f, 1.0f);
+        level().playSound(
+                        null,
+                        getX(),
+                        getY(),
+                        getZ(),
+                        SoundEvents.TRIDENT_HIT,
+                        SoundSource.HOSTILE,
+                        1.5f,
+                        1.0f);
         vanish();
     }
 
     @Override
     protected void onHitBlock(BlockHitResult r) {
-        level().playSound(null, getX(), getY(), getZ(), SoundEvents.TRIDENT_HIT_GROUND, SoundSource.HOSTILE, 1.2f, 1.0f);
+        level().playSound(
+                        null,
+                        getX(),
+                        getY(),
+                        getZ(),
+                        SoundEvents.TRIDENT_HIT_GROUND,
+                        SoundSource.HOSTILE,
+                        1.2f,
+                        1.0f);
         vanish();
     }
 
     private void vanish() {
-        if (level() instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.BUBBLE_POP, getX(), getY(), getZ(), 8, 0.2, 0.2, 0.2, 0.05);
+        if (level() instanceof ServerLevel sl)
+            sl.sendParticles(
+                    ParticleTypes.BUBBLE_POP, getX(), getY(), getZ(), 8, 0.2, 0.2, 0.2, 0.05);
         discard();
     }
 
     @Override
-    public boolean shouldBeSaved() { return false; }
+    public boolean shouldBeSaved() {
+        return false;
+    }
 
     @Override
-    public boolean isPickable() { return false; }
+    public boolean isPickable() {
+        return false;
+    }
 
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {}

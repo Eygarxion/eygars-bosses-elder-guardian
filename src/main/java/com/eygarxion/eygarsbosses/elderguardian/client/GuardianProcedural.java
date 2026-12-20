@@ -1,32 +1,30 @@
 package com.eygarxion.eygarsbosses.elderguardian.client;
 
+import com.eygarxion.eygarsbosses.elderguardian.boss.GuardianAccess;
 import com.eygarxion.eygarsbosses.elderguardian.boss.GuardianBind;
 import com.eygarxion.eygarsbosses.elderguardian.boss.GuardianBody;
 import com.eygarxion.eygarsbosses.elderguardian.boss.GuardianData;
-import com.eygarxion.eygarsbosses.elderguardian.boss.GuardianAccess;
 import com.eygarxion.eygarsbosses.elderguardian.rig.Rig;
 import com.eygarxion.eygarsbosses.elderguardian.rig.RigWorld;
+
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.monster.ElderGuardian;
 import net.minecraft.world.phys.Vec3;
+
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.constant.DataTickets;
 import software.bernie.geckolib.model.GeoModel;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
-/**
- * Lays the shared procedural layer (GuardianMotion - the same code the server's hitboxes use) over the pose GeckoLib
- * has just animated: the bones are read into a rig pose, the layer is applied, and the bones it touches are written
- * back. Also remembers where the pupil is on screen (the eye beam and the charge glow start there).
- */
 public final class GuardianProcedural {
     private GuardianProcedural() {}
 
-    /** per entity: pupil (world), gaze direction (world, unit) of the last frame drawn */
     public static final Map<Integer, Vec3[]> EYE = new HashMap<>();
 
     private static GeoBone[] geo;
@@ -36,7 +34,8 @@ public final class GuardianProcedural {
     private static Rig.Pose scratch;
     private static final RigWorld WORLD = new RigWorld();
 
-    static void apply(GeoModel<GuardianAnimatable> model, AnimationState<GuardianAnimatable> state) {
+    static void apply(
+            GeoModel<GuardianAnimatable> model, AnimationState<GuardianAnimatable> state) {
         Entity e = state.getData(DataTickets.ENTITY);
         if (!(e instanceof ElderGuardian g) || !(g instanceof GuardianAccess ig)) return;
         Rig r = GuardianBody.rig();
@@ -45,33 +44,55 @@ public final class GuardianProcedural {
         if (body == null) return;
         if (geoOf != model || geoRig != r) {
             geo = new GeoBone[r.n];
-            for (int i = 0; i < r.n; i++) geo[i] = model.getAnimationProcessor().getBone(r.boneName(i));
-            java.util.List<Integer> w = new java.util.ArrayList<>();
-            for (String n : new String[]{"att", "bank", "look", "head", "iris", "tlat1", "tlat2", "tlat3", "tlat4", "tlat5", "tlat6", "flat",
-                    "hand_r", "hand_l", "crown", "fan_r", "fan_l", "dspk", "pspk", "sspk_r", "sspk_l", "fspk_r", "fspk_l",
-                    "tspk1", "tspk2", "tspk3", "tspk4", "tspk5"}) w.add(r.bone(n));
-            for (int k = 0; k < 4; k++) for (String s : new String[]{"r", "l"}) { w.add(r.bone("f" + k + "_1_" + s)); w.add(r.bone("f" + k + "_2_" + s)); }
+            for (int i = 0; i < r.n; i++)
+                geo[i] = model.getAnimationProcessor().getBone(r.boneName(i));
+            List<Integer> w = new ArrayList<>();
+            for (String n :
+                    new String[] {
+                        "att", "bank", "look", "head", "iris", "tlat1", "tlat2", "tlat3", "tlat4",
+                        "tlat5", "tlat6", "flat", "hand_r", "hand_l", "crown", "fan_r", "fan_l",
+                        "dspk", "pspk", "sspk_r", "sspk_l", "fspk_r", "fspk_l", "tspk1", "tspk2",
+                        "tspk3", "tspk4", "tspk5"
+                    }) w.add(r.bone(n));
+            for (int k = 0; k < 4; k++)
+                for (String s : new String[] {"r", "l"}) {
+                    w.add(r.bone("f" + k + "_1_" + s));
+                    w.add(r.bone("f" + k + "_2_" + s));
+                }
             written = w.stream().filter(i -> i >= 0).mapToInt(Integer::intValue).toArray();
             scratch = r.newPose();
-            geoOf = model; geoRig = r;
+            geoOf = model;
+            geoRig = r;
         }
         Rig.Pose p = scratch;
         for (int i = 0; i < r.n; i++) {
             GeoBone b = geo[i];
             if (b == null) continue;
-            p.rot[i * 3] = b.getRotX(); p.rot[i * 3 + 1] = b.getRotY(); p.rot[i * 3 + 2] = b.getRotZ();
-            p.pos[i * 3] = b.getPosX(); p.pos[i * 3 + 1] = b.getPosY(); p.pos[i * 3 + 2] = b.getPosZ();
-            p.scl[i * 3] = b.getScaleX(); p.scl[i * 3 + 1] = b.getScaleY(); p.scl[i * 3 + 2] = b.getScaleZ();
+            p.rot[i * 3] = b.getRotX();
+            p.rot[i * 3 + 1] = b.getRotY();
+            p.rot[i * 3 + 2] = b.getRotZ();
+            p.pos[i * 3] = b.getPosX();
+            p.pos[i * 3 + 1] = b.getPosY();
+            p.pos[i * 3 + 2] = b.getPosZ();
+            p.scl[i * 3] = b.getScaleX();
+            p.scl[i * 3 + 1] = b.getScaleY();
+            p.scl[i * 3 + 2] = b.getScaleZ();
         }
         float pt = state.getPartialTick();
         float yaw = Mth.rotLerp(pt, g.yBodyRotO, g.yBodyRot);
-        WORLD.set(Mth.lerp(pt, g.xo, g.getX()), Mth.lerp(pt, g.yo, g.getY()), Mth.lerp(pt, g.zo, g.getZ()), yaw, GuardianData.PX);
+        WORLD.set(
+                Mth.lerp(pt, g.xo, g.getX()),
+                Mth.lerp(pt, g.yo, g.getY()),
+                Mth.lerp(pt, g.zo, g.getZ()),
+                yaw,
+                GuardianData.PX);
         body.motion.apply(r, p, WORLD, Math.max(1e-4f, pt));
         for (int i : written) {
             GeoBone b = geo[i];
             if (b == null) continue;
             b.updateRotation(p.rot[i * 3], p.rot[i * 3 + 1], p.rot[i * 3 + 2]);
-            if (r.boneName(i).equals("iris")) b.updatePosition(p.pos[i * 3], p.pos[i * 3 + 1], p.pos[i * 3 + 2]);
+            if (r.boneName(i).equals("iris"))
+                b.updatePosition(p.pos[i * 3], p.pos[i * 3 + 1], p.pos[i * 3 + 2]);
         }
         int pu = r.bone("pupil"), hd = r.bone("head");
         if (pu >= 0 && hd >= 0) {
@@ -80,7 +101,11 @@ public final class GuardianProcedural {
             p.dir(hd, 0, 0, -1, d);
             double th = Math.toRadians(180.0 - yaw), c = Math.cos(th), s = Math.sin(th);
             Vec3 dir = new Vec3(d[0] * c + d[2] * s, d[1], -d[0] * s + d[2] * c);
-            EYE.put(g.getId(), new Vec3[]{WORLD.world(o), dir.lengthSqr() > 1e-9 ? dir.normalize() : new Vec3(0, 0, 1)});
+            EYE.put(
+                    g.getId(),
+                    new Vec3[] {
+                        WORLD.world(o), dir.lengthSqr() > 1e-9 ? dir.normalize() : new Vec3(0, 0, 1)
+                    });
         }
     }
 }

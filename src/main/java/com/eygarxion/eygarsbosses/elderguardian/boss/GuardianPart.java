@@ -2,6 +2,7 @@ package com.eygarxion.eygarsbosses.elderguardian.boss;
 
 import com.eygarxion.eygarsbosses.elderguardian.rig.HitShape;
 import com.eygarxion.eygarsbosses.elderguardian.rig.HitShapeHolder;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.damagesource.DamageSource;
@@ -12,10 +13,6 @@ import net.minecraft.world.entity.monster.ElderGuardian;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.entity.PartEntity;
 
-/**
- * One damageable piece of the Elder Guardian (head, chest, pelvis, upper arm, forearm, hand, tail).
- * It only takes hits and hands them to the Wither; it never pushes anything (the guardian's body is separate).
- */
 public final class GuardianPart extends PartEntity<ElderGuardian> implements HitShapeHolder {
     public final String name;
     private final HitShape shape = new HitShape();
@@ -27,9 +24,13 @@ public final class GuardianPart extends PartEntity<ElderGuardian> implements Hit
     }
 
     @Override
-    public HitShape eygarsGuardian$shape() { return shape; }
+    public HitShape eygarsGuardian$shape() {
+        return shape;
+    }
 
-    public boolean active() { return shape.active; }
+    public boolean active() {
+        return shape.active;
+    }
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {}
@@ -41,13 +42,19 @@ public final class GuardianPart extends PartEntity<ElderGuardian> implements Hit
     protected void addAdditionalSaveData(CompoundTag tag) {}
 
     @Override
-    public boolean isPickable() { return shape.active; }
+    public boolean isPickable() {
+        return shape.active;
+    }
 
     @Override
-    public boolean canBeCollidedWith() { return false; }
+    public boolean canBeCollidedWith() {
+        return false;
+    }
 
     @Override
-    public boolean isPushable() { return false; }
+    public boolean isPushable() {
+        return false;
+    }
 
     @Override
     public ItemStack getPickResult() {
@@ -64,11 +71,17 @@ public final class GuardianPart extends PartEntity<ElderGuardian> implements Hit
     }
 
     @Override
-    public boolean is(Entity e) { return this == e || getParent() == e; }
+    public boolean is(Entity e) {
+        return this == e || getParent() == e;
+    }
 
     @Override
-    public boolean shouldBeSaved() { return false; }
+    public boolean shouldBeSaved() {
+        return false;
+    }
 
     @Override
-    public EntityDimensions getDimensions(Pose pose) { return EntityDimensions.scalable(1f, 1f); }
+    public EntityDimensions getDimensions(Pose pose) {
+        return EntityDimensions.scalable(1f, 1f);
+    }
 }

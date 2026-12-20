@@ -1,17 +1,18 @@
 package com.eygarxion.eygarsbosses.elderguardian.mixin;
 
 import com.eygarxion.eygarsbosses.elderguardian.boss.GuardianData;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.monster.ElderGuardian;
 import net.minecraft.world.entity.monster.Guardian;
+
 import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** the elder's extra synced data (ElderGuardian has no defineSynchedData of its own) */
 @Mixin(Guardian.class)
 public abstract class GuardianMixin {
     @Inject(method = "defineSynchedData", at = @At("TAIL"))

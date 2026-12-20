@@ -2,8 +2,8 @@ package com.eygarxion.eygarsbosses.elderguardian.client;
 
 import com.eygarxion.eygarsbosses.elderguardian.EygarsElderGuardian;
 import com.eygarxion.eygarsbosses.elderguardian.GuardianConfig;
-
 import com.mojang.blaze3d.systems.RenderSystem;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -18,10 +18,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * The Elder Guardian's own boss bar: frame, scrolling energy fill, a pale "damage trail" that drains after each hit
- * and a throbbing glow when it is close to death. Textures use 2 texels per GUI pixel (480x64 -> 240x32).
- */
 public final class BossBarRenderer {
     private BossBarRenderer() {}
 
@@ -29,8 +25,8 @@ public final class BossBarRenderer {
     static final ResourceLocation FRONT = EygarsElderGuardian.id("textures/gui/guardian_front.png");
     static final ResourceLocation FILL = EygarsElderGuardian.id("textures/gui/guardian_fill.png");
     static final int NAME_COLOR = 0xBFF2EA, LOW_GLOW = 0x9FD8FF;
-    static final int W = 240, H = 32;                            // GUI pixels of the bar block
-    static final int TX0 = 22, TX1 = 218, TY0 = 17, TY1 = 23;   // track inside the block (GUI px)
+    static final int W = 240, H = 32;
+    static final int TX0 = 22, TX1 = 218, TY0 = 17, TY1 = 23;
 
     static final class Lag {
         float shown = 1f, trail = 1f;
@@ -39,10 +35,11 @@ public final class BossBarRenderer {
 
     static final Map<UUID, Lag> LAG = new HashMap<>();
 
-    /** the bar belongs to the vanilla Elder Guardian (its name is the vanilla translation key) */
     static boolean ours(LerpingBossEvent ev) {
         Component n = ev.getName();
-        return n.getContents() instanceof TranslatableContents tc && "entity.minecraft.elder_guardian".equals(tc.getKey()) && GuardianConfig.b(GuardianConfig.ENABLED, true);
+        return n.getContents() instanceof TranslatableContents tc
+                && "entity.minecraft.elder_guardian".equals(tc.getKey())
+                && GuardianConfig.b(GuardianConfig.ENABLED, true);
     }
 
     public static void onBossProgress(CustomizeGuiOverlayEvent.BossEventProgress e) {
@@ -54,15 +51,17 @@ public final class BossBarRenderer {
         Font font = mc.font;
         int sw = g.guiWidth();
         int x = sw / 2 - W / 2;
-        int y = e.getY() + 9;              // name line above, then the bar block
+        int y = e.getY() + 9;
         float progress = Mth.clamp(ev.getProgress(), 0f, 1f);
         long now = mc.level != null ? mc.level.getGameTime() : 0;
         float pt = e.getPartialTick().getGameTimeDeltaPartialTick(false);
         float time = now + pt;
 
-        // damage trail: holds for a moment after a hit, then drains down to the real value
         Lag lag = LAG.computeIfAbsent(ev.getId(), k -> new Lag());
-        if (progress < lag.shown - 1e-4f) { if (lag.trail < lag.shown) lag.trail = lag.shown; lag.holdUntil = now + 14; }
+        if (progress < lag.shown - 1e-4f) {
+            if (lag.trail < lag.shown) lag.trail = lag.shown;
+            lag.holdUntil = now + 14;
+        }
         if (progress > lag.trail) lag.trail = progress;
         lag.shown = progress;
         if (now > lag.holdUntil) lag.trail = Math.max(progress, lag.trail - 0.006f);
@@ -77,18 +76,18 @@ public final class BossBarRenderer {
         boolean low = progress < 0.3f;
         float pulse = low ? 0.5f + 0.5f * Mth.sin(time * 0.35f) : 0f;
 
-        // damage trail: the same energy, washed out pale
         if (trailW > fillW) {
             RenderSystem.setShaderColor(1.0f, 0.82f, 1.0f, 0.75f);
             drawFill(g, x + TX0 + fillW, y + TY0, trailW - fillW, time, fillW);
         }
-        // the energy fill, scrolling; throbs brighter when near death
+
         if (fillW > 0) {
             float b = 1.0f + 0.35f * pulse;
-            RenderSystem.setShaderColor(Math.min(1f, 0.95f * b), Math.min(1f, 0.9f * b), 1.0f, 1.0f);
+            RenderSystem.setShaderColor(
+                    Math.min(1f, 0.95f * b), Math.min(1f, 0.9f * b), 1.0f, 1.0f);
             drawFill(g, x + TX0, y + TY0, fillW, time, 0);
             RenderSystem.setShaderColor(1f, 1f, 1f, 0.9f);
-            g.fill(x + TX0 + fillW - 1, y + TY0, x + TX0 + fillW, y + TY1, 0xFFF4DAFF);   // bright leading edge
+            g.fill(x + TX0 + fillW - 1, y + TY0, x + TX0 + fillW, y + TY1, 0xFFF4DAFF);
         }
         RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
         g.blit(FRONT, x, y, W, H, 0f, 0f, 480, 64, 480, 64);
@@ -103,7 +102,6 @@ public final class BossBarRenderer {
         e.setIncrement(9 + H + 4);
     }
 
-    /** tiles the energy texture over a w x 6 strip, scrolling with time (2 texels per GUI pixel) */
     static void drawFill(GuiGraphics g, int x, int y, int w, float time, int offset) {
         int h = TY1 - TY0;
         float scroll = (time * 1.2f + offset * 2) % 256f;
