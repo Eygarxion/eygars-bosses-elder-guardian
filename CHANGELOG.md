@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+- Fixed the glow in the guardian's eye and on the ultimate's orb showing up as pink missing-texture squares. Two textures were left out when the mod was split into three.
+
 ## 1.0.1
 
 - Fixed the boss bar staying on screen and a second bar appearing when you came back. The bar is now taken down when the guardian's chunk unloads, when it stops being tracked for a player, and when its chunk stops ticking. Each player still gets the bar only near the guardian or inside its room.
