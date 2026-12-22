@@ -66,6 +66,9 @@ public class GuardianBrain {
     LivingEntity target;
     private Vec3 home;
     private boolean arena;
+
+    // The arena is an octagon, its corners are 4.9 blocks farther out than its sides.
+    private static final double ARENA_MARGIN = 5;
     private double arenaR = 18, floorY = Double.NaN, ceilY = Double.NaN;
     private Vec3 vel = Vec3.ZERO;
     private int attackCd = 50,
@@ -175,6 +178,8 @@ public class GuardianBrain {
             g.getEntityData().set(GuardianData.DASH, new Vector3f());
         if (a != GuardianData.CLAW_R && a != GuardianData.CLAW_L)
             g.getEntityData().set(GuardianData.AIM, 0f);
+        // The beam is cut short when its target dies, the eye must not stay lit.
+        if (a < GuardianData.BEAM_PREP) g.getEntityData().set(GuardianData.CHARGE, 0f);
     }
 
     private void sound(SoundEvent ev, float vol, float pitch) {
@@ -213,10 +218,9 @@ public class GuardianBrain {
     private boolean inArena(Entity e) {
         Vec3 c = home != null ? home : g.position();
         double dx = e.getX() - c.x, dz = e.getZ() - c.z;
-        double r = arena ? arenaR + 4 : 40;
+        double r = arena ? arenaR + ARENA_MARGIN : 40;
         if (dx * dx + dz * dz > r * r) return false;
-        if (arena && !Double.isNaN(floorY) && (e.getY() < floorY - 3 || e.getY() > ceilY + 3))
-            return false;
+        if (arena && !Double.isNaN(floorY)) return e.getY() >= floorY - 3 && e.getY() <= ceilY + 3;
         return !arena || Math.abs(e.getY() - c.y) < 40;
     }
 
@@ -259,12 +263,12 @@ public class GuardianBrain {
 
     private List<LivingEntity> enemies() {
         Vec3 c = home != null ? home : g.position();
-        double r = arena ? arenaR + 4 : 40;
+        double r = arena ? arenaR + ARENA_MARGIN : 40, h = arena ? 64 : 40;
         List<LivingEntity> out =
                 new ArrayList<>(
                         level().getEntitiesOfClass(
                                         LivingEntity.class,
-                                        new AABB(c, c).inflate(r, 40, r),
+                                        new AABB(c, c).inflate(r, h, r),
                                         this::enemy));
         out.sort((a, b) -> Double.compare(a.distanceToSqr(g), b.distanceToSqr(g)));
         return out;

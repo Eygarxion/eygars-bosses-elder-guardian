@@ -47,6 +47,7 @@ public final class ClientInit {
     private static void onLogout(ClientPlayerNetworkEvent.LoggingOut e) {
         GuardianClientFx.TRACK.clear();
         GuardianProcedural.EYE.clear();
+        AnimObserverImpl.DRAWN.clear();
         BossBarRenderer.LAG.clear();
     }
 }

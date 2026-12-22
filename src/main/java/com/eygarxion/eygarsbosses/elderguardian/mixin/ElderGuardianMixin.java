@@ -8,6 +8,7 @@ import com.eygarxion.eygarsbosses.elderguardian.boss.GuardianBrain;
 import com.eygarxion.eygarsbosses.elderguardian.boss.GuardianData;
 import com.eygarxion.eygarsbosses.elderguardian.boss.GuardianPart;
 
+import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -18,13 +19,17 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.attributes.RangedAttribute;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.ElderGuardian;
 import net.minecraft.world.entity.monster.Guardian;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -112,6 +117,29 @@ public abstract class ElderGuardianMixin extends Guardian implements GuardianAcc
                                     .getAndAdd(eygarsGuardian$parts.length + 1)
                             + 1);
         }
+    }
+
+    // The attribute stops at 1024, the maxHealth option goes higher. Modifiers of other mods
+    // count the same way as in AttributeInstance.
+    @Override
+    public double getAttributeValue(Holder<Attribute> attribute) {
+        AttributeInstance hp =
+                eygarsGuardian$on() && attribute.equals(Attributes.MAX_HEALTH)
+                        ? this.getAttribute(attribute)
+                        : null;
+        if (hp == null
+                || !(attribute.value() instanceof RangedAttribute range)
+                || hp.getBaseValue() <= range.getMaxValue())
+            return super.getAttributeValue(attribute);
+        double flat = hp.getBaseValue(), share = 1, total = 1;
+        for (AttributeModifier m : hp.getModifiers()) {
+            switch (m.operation()) {
+                case ADD_VALUE -> flat += m.amount();
+                case ADD_MULTIPLIED_BASE -> share += m.amount();
+                case ADD_MULTIPLIED_TOTAL -> total *= 1 + m.amount();
+            }
+        }
+        return Math.max(range.getMinValue(), flat * share * total);
     }
 
     @Override
@@ -233,17 +261,23 @@ public abstract class ElderGuardianMixin extends Guardian implements GuardianAcc
         eygarsGuardian$body().update(eygarsGuardian$parts, 0f);
         if (this.deathTime == GuardianData.T_DROP && !eygarsGuardian$tridentDropped) {
             eygarsGuardian$tridentDropped = true;
-            Vec3 at = eygarsGuardian$body().pupil();
-            if (at == null) at = this.position().add(0, 2.5, 0);
-
-            ItemEntity it =
-                    new ItemEntity(this.level(), at.x, at.y, at.z, new ItemStack(Items.TRIDENT));
-            it.setDeltaMovement(0, 0.08, 0);
-            it.setDefaultPickUpDelay();
-            this.level().addFreshEntity(it);
+            if (this.level().getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT))
+                eygarsGuardian$dropTrident();
         }
         if (this.deathTime >= GuardianData.T_DEATH && !this.isRemoved())
             this.remove(RemovalReason.KILLED);
+    }
+
+    @Unique
+    private void eygarsGuardian$dropTrident() {
+        Vec3 at = eygarsGuardian$body().pupil();
+        if (at == null) at = this.position().add(0, 2.5, 0);
+
+        ItemEntity it =
+                new ItemEntity(this.level(), at.x, at.y, at.z, new ItemStack(Items.TRIDENT));
+        it.setDeltaMovement(0, 0.08, 0);
+        it.setDefaultPickUpDelay();
+        this.level().addFreshEntity(it);
     }
 
     @Override

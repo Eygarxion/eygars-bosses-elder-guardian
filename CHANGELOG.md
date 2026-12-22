@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.3
+
+- The top ten blocks and the corners of the arena are no longer a safe spot. The guardian lost its target there, dropped its ultimate and healed.
+- The eye no longer stays lit after the beam kills its target.
+- With `enabled` off and `customMonument` on, the monument gets a vanilla Elder Guardian instead of none.
+- `maxHealth` above 1024 now works. The game capped it silently before. A boss saved with such a setting comes back with the health it had, not refilled.
+- The trident follows the `doMobLoot` game rule.
+- Hitbox state from the previous world is no longer picked up after switching worlds.
+- The bright trail of the boss bar shrinks at the same speed at any frame rate.
+
 ## 1.0.2
 
 - Fixed the glow in the guardian's eye and on the ultimate's orb showing up as pink missing-texture squares. Two textures were left out when the mod was split into three.

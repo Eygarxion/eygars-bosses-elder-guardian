@@ -154,9 +154,7 @@ public abstract class MonumentBuildingMixin {
                     level.setBlock(mp, st, 2);
                 }
 
-                if (x == MonumentShape.BOSS_X
-                        && z == MonumentShape.BOSS_Z
-                        && GuardianConfig.b(GuardianConfig.ENABLED, true)) {
+                if (x == MonumentShape.BOSS_X && z == MonumentShape.BOSS_Z) {
                     ElderGuardian eg = EntityType.ELDER_GUARDIAN.create(level.getLevel());
                     if (eg != null) {
                         BlockPos bp = new BlockPos(wx, wy0 + MonumentShape.BOSS_Y, wz);
