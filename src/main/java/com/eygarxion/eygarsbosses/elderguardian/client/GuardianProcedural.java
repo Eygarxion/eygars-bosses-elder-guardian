@@ -34,6 +34,19 @@ public final class GuardianProcedural {
     private static Rig.Pose scratch;
     private static final RigWorld WORLD = new RigWorld();
 
+    // The hip fins steer: in a turn the one on the inside brakes, the other one folds back.
+    private static void rudders(GeoModel<?> model, Rig.Pose p, Rig r) {
+        int lat = r.bone("tlat3");
+        if (lat < 0) return;
+        float turn = p.rot[lat * 3 + 2];
+        for (int side = -1; side <= 1; side += 2) {
+            GeoBone fin = model.getAnimationProcessor().getBone(side < 0 ? "hfin_r" : "hfin_l");
+            if (fin == null) continue;
+            fin.setRotY(fin.getRotY() + turn * 0.8f);
+            fin.setRotZ(fin.getRotZ() + turn * 0.6f);
+        }
+    }
+
     static void apply(
             GeoModel<GuardianAnimatable> model, AnimationState<GuardianAnimatable> state) {
         Entity e = state.getData(DataTickets.ENTITY);
@@ -94,6 +107,7 @@ public final class GuardianProcedural {
             if (r.boneName(i).equals("iris"))
                 b.updatePosition(p.pos[i * 3], p.pos[i * 3 + 1], p.pos[i * 3 + 2]);
         }
+        rudders(model, p, r);
         int pu = r.bone("pupil"), hd = r.bone("head");
         if (pu >= 0 && hd >= 0) {
             float[] o = new float[3], d = new float[3];

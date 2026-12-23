@@ -24,6 +24,7 @@ import org.joml.Vector3f;
 
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
+import software.bernie.geckolib.cache.texture.AutoGlowingTexture;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoReplacedEntityRenderer;
 import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
@@ -94,6 +95,12 @@ public class GuardianRenderer extends GeoReplacedEntityRenderer<ElderGuardian, G
         addRenderLayer(
                 new AutoGlowingGeoLayer<>(this) {
                     @Override
+                    protected RenderType getRenderType(GuardianAnimatable a, MultiBufferSource b) {
+                        return GlowTypes.STEADY.apply(
+                                AutoGlowingTexture.getEmissiveResource(getTextureResource(a)));
+                    }
+
+                    @Override
                     public void render(
                             PoseStack ps,
                             GuardianAnimatable a,
@@ -109,6 +116,7 @@ public class GuardianRenderer extends GeoReplacedEntityRenderer<ElderGuardian, G
                         super.render(ps, a, m, t, b, vc, pt, light, overlay);
                     }
                 });
+        addRenderLayer(new ChargeLayer(this));
         withScale(GuardianData.SCALE);
         this.shadowRadius = 1.6f;
         this.vanilla = new ElderGuardianRenderer(ctx);
