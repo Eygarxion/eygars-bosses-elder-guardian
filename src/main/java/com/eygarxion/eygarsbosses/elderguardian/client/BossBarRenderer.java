@@ -9,9 +9,11 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.LerpingBossEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntityType;
 import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
 
 import java.util.HashMap;
@@ -37,10 +39,16 @@ public final class BossBarRenderer {
     static final Map<UUID, Lag> LAG = new HashMap<>();
 
     static boolean ours(LerpingBossEvent ev) {
-        Component n = ev.getName();
-        return n.getContents() instanceof TranslatableContents tc
-                && "entity.minecraft.elder_guardian".equals(tc.getKey())
-                && GuardianConfig.b(GuardianConfig.ENABLED, true);
+        return GuardianConfig.b(GuardianConfig.ENABLED, true) && names(ev.getName());
+    }
+
+    // A renamed boss has a plain text name, the hover event of the name still tells the type.
+    private static boolean names(Component c) {
+        if (c.getContents() instanceof TranslatableContents tc
+                && "entity.minecraft.elder_guardian".equals(tc.getKey())) return true;
+        HoverEvent hover = c.getStyle().getHoverEvent();
+        var info = hover == null ? null : hover.getValue(HoverEvent.Action.SHOW_ENTITY);
+        return info != null && info.type == EntityType.ELDER_GUARDIAN;
     }
 
     public static void onBossProgress(CustomizeGuiOverlayEvent.BossEventProgress e) {

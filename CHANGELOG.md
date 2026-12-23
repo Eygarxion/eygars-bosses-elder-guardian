@@ -9,6 +9,9 @@
 - The trident follows the `doMobLoot` game rule.
 - Hitbox state from the previous world is no longer picked up after switching worlds.
 - The bright trail of the boss bar shrinks at the same speed at any frame rate.
+- The beam is as bright in front of open water as in front of solid ground. Color, width and shape are the same, and it still doesn't show through walls.
+- Outside its arena the guardian turns back when a dash reaches the water surface. In the open sea it used to shoot high into the air. Dashes inside the arena are unchanged.
+- An Elder Guardian renamed with a name tag keeps the custom boss bar and shows its name on it.
 
 ## 1.0.2
 

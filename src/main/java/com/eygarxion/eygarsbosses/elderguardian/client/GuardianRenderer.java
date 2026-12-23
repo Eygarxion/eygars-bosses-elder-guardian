@@ -28,12 +28,19 @@ import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoReplacedEntityRenderer;
 import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class GuardianRenderer extends GeoReplacedEntityRenderer<ElderGuardian, GuardianAnimatable> {
     static final ResourceLocation BEAM =
             ResourceLocation.withDefaultNamespace("textures/entity/guardian_beam.png");
     static final ResourceLocation GLOW = EygarsElderGuardian.id("textures/entity/star_glow.png");
     static final ResourceLocation FLARE = EygarsElderGuardian.id("textures/entity/star_flare.png");
     private final ElderGuardianRenderer vanilla;
+
+    private record Line(Vec3 a, Vec3 b, float w) {}
+
+    private final List<Line> solid = new ArrayList<>();
 
     static final class Model extends GeoModel<GuardianAnimatable> {
         static final ResourceLocation MODEL = EygarsElderGuardian.id("geo/elder_guardian.geo.json");
@@ -354,9 +361,42 @@ public class GuardianRenderer extends GeoReplacedEntityRenderer<ElderGuardian, G
                 }
             }
         }
+        beamDepth(ps, buf);
     }
 
-    private static void beam(
+    // The game draws water after the beam and lays it over it, even water far behind the beam. With
+    // the depth of the beam in place only the water in front of it is still drawn.
+    private void beamDepth(PoseStack ps, MultiBufferSource buf) {
+        if (solid.isEmpty()) return;
+        VertexConsumer vc = buf.getBuffer(BeamDepth.TYPE);
+        Matrix4f m = ps.last().pose();
+        for (Line l : solid) {
+            Vec3 dir = l.b.subtract(l.a).normalize();
+            Vec3 side = side(dir), up = side.cross(dir).normalize();
+            for (Vec3 o : new Vec3[] {side.scale(l.w), up.scale(l.w)})
+                quad(
+                        vc,
+                        m,
+                        l.a.subtract(o),
+                        l.a.add(o),
+                        l.b.add(o),
+                        l.b.subtract(o),
+                        0f,
+                        1f,
+                        255,
+                        255,
+                        255,
+                        255);
+        }
+        solid.clear();
+    }
+
+    private static Vec3 side(Vec3 dir) {
+        Vec3 side = dir.cross(new Vec3(0, 1, 0));
+        return (side.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : side).normalize();
+    }
+
+    private void beam(
             PoseStack ps,
             MultiBufferSource buf,
             Vec3 a,
@@ -370,10 +410,9 @@ public class GuardianRenderer extends GeoReplacedEntityRenderer<ElderGuardian, G
         Vec3 d = b.subtract(a);
         float len = (float) d.length();
         if (len < 0.05f) return;
+        if (al >= 200) solid.add(new Line(a, b, w));
         Vec3 dir = d.scale(1.0 / len);
-        Vec3 side = dir.cross(new Vec3(0, 1, 0));
-        if (side.lengthSqr() < 1e-4) side = new Vec3(1, 0, 0);
-        side = side.normalize();
+        Vec3 side = side(dir);
         Vec3 up = side.cross(dir).normalize();
         float v0 = -time * 0.12f, v1 = v0 + len * 0.5f;
         VertexConsumer vc = buf.getBuffer(RenderType.entityTranslucentEmissive(BEAM));

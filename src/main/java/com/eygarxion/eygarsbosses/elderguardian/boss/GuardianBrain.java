@@ -19,6 +19,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
@@ -91,7 +92,7 @@ public class GuardianBrain {
     private final Vec3[] lastPts = new Vec3[6];
 
     private Vec3 dashFrom, dashDir;
-    private double dashLen, dashDone;
+    private double dashLen, dashDone, dashAir;
     private int dashLeg;
 
     private Vec3 beamDir = new Vec3(0, 0, 1);
@@ -774,8 +775,7 @@ public class GuardianBrain {
     }
 
     static final double LANCE_SPEED = 1.35, LANCE_HALF = 3.1, LANCE_R = 1.5;
-
-    static final double LANCE_MAX = 110;
+    static final double LANCE_MAX = 110, LANCE_AIR = 30;
 
     private void startDash() {
         setAction(GuardianData.DASH_CURL);
@@ -807,6 +807,7 @@ public class GuardianBrain {
                 g.setYRot(Mth.approachDegrees(g.getYRot(), yawTo(dashDir), 14f));
                 if (t >= GuardianData.T_DASH_CURL) {
                     dashDone = 0;
+                    dashAir = 0;
                     dashLeg = 0;
                     dashLen = LANCE_MAX;
                     setAction(GuardianData.DASH_BALL);
@@ -830,7 +831,8 @@ public class GuardianBrain {
                         c0.subtract(dashDir.scale(LANCE_HALF)), c1.add(dashDir.scale(LANCE_HALF)));
                 if (g.tickCount % 3 == 0) sound(SoundEvents.TRIDENT_RIPTIDE_1.value(), 1.5f, 1.4f);
                 boolean home = dashLeg == 1 && dashDone >= dashLen - 0.05;
-                if (dashLeg == 0 && (hit || dashDone >= LANCE_MAX)) {
+                boolean out = dashLeg == 0 && leftWater(c0, c1, step);
+                if (dashLeg == 0 && (hit || out || dashDone >= LANCE_MAX)) {
                     dashLen = dashDone;
                     vel = Vec3.ZERO;
                     if (hit) {
@@ -884,6 +886,17 @@ public class GuardianBrain {
                 return Vec3.ZERO;
             }
         }
+    }
+
+    // Nothing stops the dash above the open sea, so outside the arena it turns at the surface.
+    private boolean leftWater(Vec3 from, Vec3 to, double step) {
+        if (arena || inSea(to)) return false;
+        dashAir += step;
+        return inSea(from) || dashAir + LANCE_SPEED > LANCE_AIR;
+    }
+
+    private boolean inSea(Vec3 p) {
+        return level().getFluidState(BlockPos.containing(p)).is(FluidTags.WATER);
     }
 
     private double lanceFree(Vec3 c, Vec3 d, double max) {
