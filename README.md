@@ -7,15 +7,21 @@ It is one of three standalone Eygar's Bosses mods; it needs none of the others.
 
 [Türkçe](README.tr.md) · [Changelog](CHANGELOG.md)
 
+## In-game Screenshot
+
+<p align="center"><img src="docs/screenshot.png" width="800" alt="The Elder Guardian floating between the prismarine pillars of its arena"></p>
+<p align="center"><em>The redesigned Elder Guardian in its underwater monument arena.</em></p>
+
 ## Features
 
-- 512 health (configurable), one clawed boss with its own animated model and moving hitboxes.
+- 512 health (configurable), one armored, clawed boss with its own animated model and moving hitboxes.
 - A redesigned ocean monument with a flooded arena below the temple (new monuments only); natural world generation cannot damage it.
 - Spawns naturally in the monument; summoned by command or spawn egg it uses the place it was summoned as its arena.
 - Swims in three dimensions; claw swipes, a spinning there-and-back dash, homing tridents and an eye beam.
+- Its single eye shows what is coming: it opens wide while the beam charges and narrows to a slit when it fires. Gold light gathers in the armor before the beam and the ultimate.
 - A ten-second ultimate: an orb locks on to everyone in the open, only cover (pillars) protects.
 - A dissolving death; besides the normal loot it always drops one plain, full-durability trident.
-- Its own boss bar.
+- Its own boss bar, also for a guardian renamed with a name tag.
 
 Only the Elder Guardian is changed. Without the other Eygar's Bosses mods the other bosses and their structures stay vanilla.
 

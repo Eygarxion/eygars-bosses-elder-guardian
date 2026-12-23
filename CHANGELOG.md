@@ -13,10 +13,11 @@
 - Outside its arena the guardian turns back when a dash reaches the water surface. In the open sea it used to shoot high into the air. Dashes inside the arena are unchanged.
 - An Elder Guardian renamed with a name tag keeps the custom boss bar and shows its name on it.
 - New look: a new model, texture and animations. The guardian has broad layered armor, an armored eye socket with lids, larger claws, hip and dorsal fins and a tail that grows out of its hips.
-  - The eye shows what is coming. It is calm in the water, opens wide while the beam charges and narrows to a slit when it fires. Gold light gathers in the seams of the armor at the same time.
+  - The eye shows what is coming. It is calm in the water, opens wide while the beam charges and narrows to a slit when it fires. Gold light gathers in the seams of the armor before the beam and the ultimate.
   - The body takes part in every attack: it leans into claw blows, spreads its arms against the recoil of the beam and raises them for the ultimate.
-  - Small turquoise lights on the fins and between the plates make it easier to find in dark water.
-  - Attack timing, reach, damage and hitbox sizes are the same.
+  - Small turquoise lights glow on the fins and between the plates.
+  - Health, damage, speed, reach, attack timing and hitbox sizes are the same.
+  - Resource packs that retexture the old guardian don't fit the new model.
 
 ## 1.0.2
 
