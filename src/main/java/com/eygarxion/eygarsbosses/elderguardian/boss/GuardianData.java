@@ -106,7 +106,7 @@ public final class GuardianData {
     public static final double CLAW_STRIKE_T = 0.50;
     public static final int T_TAIL = 34, T_TAIL_A = 12, T_TAIL_B = 19;
     public static final int T_DASH_CURL = 18, T_DASH_TURN = 9, T_DASH_OPEN = 16;
-    public static final int T_TRIDENT = 30, T_TRIDENT_FORM = 8, T_TRIDENT_GO = 21;
+    public static final int T_TRIDENT = 61, T_TRIDENT_FORM = 9, T_TRIDENT_GO = 38;
     public static final int T_BEAM_PREP = 24, T_BEAM_LOCK = 10, T_BEAM_FIRE = 50, T_BEAM_END = 16;
     public static final int T_ULT_LAND = 20,
             T_ULT_RAISE = 18,

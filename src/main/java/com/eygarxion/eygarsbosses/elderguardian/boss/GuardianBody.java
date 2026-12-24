@@ -224,12 +224,6 @@ public final class GuardianBody {
                 side == 0 ? GuardianBind.PALM_R : GuardianBind.PALM_L);
     }
 
-    public Vec3 shoulder(int side) {
-        return point(
-                "shoulder_" + (side == 0 ? "r" : "l"),
-                side == 0 ? GuardianBind.SHOULDER_R : GuardianBind.SHOULDER_L);
-    }
-
     public Vec3 fluke() {
         return point("fluke", GuardianBind.FLUKE);
     }

@@ -642,8 +642,6 @@ public class GuardianBrain {
             case GuardianData.TRIDENT -> {
                 face(target.getEyePosition(), 2.5f);
                 if (t == GuardianData.T_TRIDENT_FORM) summonTridents();
-                if (t == GuardianData.T_TRIDENT_GO)
-                    sound(SoundEvents.TRIDENT_THROW.value(), 3f, 0.7f);
                 if (t >= GuardianData.T_TRIDENT) setAction(GuardianData.NONE);
                 return Vec3.ZERO;
             }
@@ -744,31 +742,22 @@ public class GuardianBrain {
         if (ts.isEmpty()) return;
         int n = GuardianConfig.i(GuardianConfig.TRIDENT_COUNT, 4);
         if (ts.size() > 1) n = Math.max(n, Math.min(8, ts.size() + 2));
-        GuardianBody b = body();
+        int wait = GuardianData.T_TRIDENT_GO - GuardianData.T_TRIDENT_FORM;
         for (int i = 0; i < n; i++) {
-            int side = i % 2;
-            int ring = i / 2;
-            LivingEntity tgt = ts.get(i % ts.size());
-
-            double up = 1.2 + ring * 0.9, out = 1.1 + ring * 0.5;
-            int hold =
-                    (GuardianData.T_TRIDENT_GO - GuardianData.T_TRIDENT_FORM)
-                            + (ts.size() == 1 ? i * 4 : (i / ts.size()) * 3);
+            // one after the other, with several players everybody gets one at a time
+            int hold = wait + (ts.size() == 1 ? i * 5 : (i / ts.size()) * 6);
             GuardianTrident tr =
                     new GuardianTrident(
                             level(),
                             g,
-                            tgt,
-                            side,
-                            up,
-                            out,
+                            ts.get(i % ts.size()),
+                            i,
                             hold,
                             (float) cfg(GuardianConfig.TRIDENT_DAMAGE, 9.0));
-            Vec3 at = tr.anchor(b);
-            tr.moveTo(at.x, at.y, at.z);
             level().addFreshEntity(tr);
             tridents.add(tr);
         }
+        sound(SoundEvents.CONDUIT_ACTIVATE, 3f, 0.7f);
         sound(SoundEvents.TRIDENT_RIPTIDE_1.value(), 3f, 0.8f);
     }
 
