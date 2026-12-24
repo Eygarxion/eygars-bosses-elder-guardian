@@ -15,9 +15,9 @@ It is one of three standalone Eygar's Bosses mods; it needs none of the others.
 ## Features
 
 - 512 health (configurable), one armored, clawed boss with its own animated model and moving hitboxes.
-- A redesigned ocean monument with a flooded arena below the temple (new monuments only); natural world generation cannot damage it.
+- A rebuilt ocean monument (new ones only): a temple with a maze inside that is different every time, the eight gold blocks in a hall under its dome, sponges in the dead ends, and the flooded room of the boss below. It fits the sea floor around it, and natural world generation cannot damage it.
 - Spawns naturally in the monument; summoned by command or spawn egg it uses the place it was summoned as its arena.
-- Swims in three dimensions; claw swipes, a spinning there-and-back dash, homing tridents and an eye beam.
+- Swims in three dimensions; claw swipes, a sweeping tail, a spinning there-and-back dash, a fan of four large tridents and an eye beam.
 - Its single eye shows what is coming: it opens wide while the beam charges and narrows to a slit when it fires. Gold light gathers in the armor before the beam and the ultimate.
 - A ten-second ultimate: an orb locks on to everyone in the open, only cover (pillars) protects.
 - A dissolving death; besides the normal loot it always drops one plain, full-durability trident.

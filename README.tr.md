@@ -15,9 +15,9 @@ Minecraft 1.21.1 için vanilla Kadim Gardiyan'ı oyun sonu boss savaşına dön�
 ## Özellikler
 
 - 512 can (ayarlanabilir), kendi hareketli modeli ve hitboxları olan zırhlı ve pençeli tek bir boss.
-- Tapınağın altında su dolu bir arenası olan yeniden tasarlanmış okyanus anıtı (yalnızca yeni anıtlar); doğal dünya oluşumu yapıya zarar veremez.
+- Baştan yapılmış okyanus anıtı (yalnızca yeni anıtlar): içi her seferinde farklı bir labirent olan bir tapınak, kubbesinin altındaki salonda sekiz altın blok, çıkmaz odalarda süngerler ve en altta bossun su dolu odası. Çevresindeki deniz tabanına uyar; doğal dünya oluşumu yapıya zarar veremez.
 - Anıtta doğal olarak doğar; komutla veya spawn yumurtasıyla çağrıldığında çağrıldığı yeri arena kabul eder.
-- Üç boyutta yüzer; pençe savurmaları, dönen gidiş-dönüş atılması, güdümlü tridentler ve göz ışını.
+- Üç boyutta yüzer; pençe savurmaları, kuyruk darbesi, dönen gidiş-dönüş atılması, yelpaze gibi açılan dört büyük trident ve göz ışını.
 - Tek gözü ne geleceğini belli eder: ışın hazırlanırken iyice açılır, ateşlenince kısılır. Işın ve ultiden önce zırhın aralarında altın rengi ışık toplanır.
 - On saniyelik ulti: bir küre açıktaki herkese kilitlenir, yalnızca siper (sütunlar) korur.
 - Çözülerek yok olan bir ölüm; normal ganimetin yanında her zaman bir tane düz, tam dayanıklı trident düşürür.

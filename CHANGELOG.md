@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.1.0
+
+### Monument (new ones only)
+
+- A new temple: a gate with the eye of the guardian above the door, a trident on its roof, corner towers, windows and a dome. It is built from the same blocks as before.
+- The inside is a maze again. Two storeys of small rooms with narrow doors, blind doors and holes in the ceiling, different in every monument. Two dead ends hold the sponges.
+- The eight gold blocks are walled in at the middle of the hall under the dome. The well that leads down to the guardian is in the heart of the maze and no longer next to the entrance.
+- New room for the guardian, an octagon with a vault, 52 blocks wide instead of 120. Eight pillars stand around an open middle: long lanes for its dash between them, cover from the beam and from the light of the ultimate behind them.
+- The monument takes far less room below the sea floor, about a tenth of what it was, so it cuts through fewer caves, mineshafts and other structures.
+- It fits the sea floor. Sand and gravel lean against its walls, hills slope down to the platform instead of standing in its way, and steps lead from the gate to the ground where the sea is deeper.
+- Generating one is much faster.
+
+### Tridents
+
+- The guardian calls four tridents of its own instead of vanilla ones. They are two and a half times as long, with an eye in the crosspiece, and they glow a little in dark water.
+- They take shape in a wide fan in front of it and stand there upright for a moment, so you can see them before they tip over and fly, one after another. They stick in the wall they hit.
+- `tridentCount` and damage work as before.
+
+### Animations
+
+- Every movement is new: hovering, swimming, both claws, tail, dash, tridents, beam. The tail swings on its own weight, a blow starts in the hips, the arms lie against the body while it swims.
+- The tail strike sweeps the whole space behind the guardian. Before, it could pass over somebody who stood right there.
+
 ## 1.0.3
 
 - The top ten blocks and the corners of the arena are no longer a safe spot. The guardian lost its target there, dropped its ultimate and healed.
