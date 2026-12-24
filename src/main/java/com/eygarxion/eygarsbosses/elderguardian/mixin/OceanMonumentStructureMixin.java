@@ -1,6 +1,6 @@
 package com.eygarxion.eygarsbosses.elderguardian.mixin;
 
-import com.eygarxion.eygarsbosses.elderguardian.world.MonumentShape;
+import com.eygarxion.eygarsbosses.elderguardian.world.Monument;
 
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.structures.OceanMonumentStructure;
@@ -11,11 +11,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(OceanMonumentStructure.class)
 public abstract class OceanMonumentStructureMixin {
-    private static boolean eygarsGuardian$grown(BoundingBox b) {
-        return b.getXSpan() == MonumentShape.SIZE + 2 * MonumentShape.GROW_XZ
-                && b.getZSpan() == MonumentShape.SIZE + 2 * MonumentShape.GROW_XZ;
-    }
-
+    // The game builds the pieces anew from the saved corner, ours lies outside the platform.
     @Redirect(
             method = "regeneratePiecesAfterLoad",
             at =
@@ -24,7 +20,7 @@ public abstract class OceanMonumentStructureMixin {
                             target =
                                     "Lnet/minecraft/world/level/levelgen/structure/BoundingBox;minX()I"))
     private static int eygarsGuardian$ownMinX(BoundingBox b) {
-        return eygarsGuardian$grown(b) ? b.minX() + MonumentShape.GROW_XZ : b.minX();
+        return b.minX() + Monument.margin(b);
     }
 
     @Redirect(
@@ -35,6 +31,6 @@ public abstract class OceanMonumentStructureMixin {
                             target =
                                     "Lnet/minecraft/world/level/levelgen/structure/BoundingBox;minZ()I"))
     private static int eygarsGuardian$ownMinZ(BoundingBox b) {
-        return eygarsGuardian$grown(b) ? b.minZ() + MonumentShape.GROW_XZ : b.minZ();
+        return b.minZ() + Monument.margin(b);
     }
 }

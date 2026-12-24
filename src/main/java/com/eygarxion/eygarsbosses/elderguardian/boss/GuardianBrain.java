@@ -419,7 +419,9 @@ public class GuardianBrain {
         double h = Math.sqrt(d.x * d.x + d.z * d.z), max = arena ? arenaR - 3.5 : 16;
         if (h > max) d = new Vec3(d.x * max / h, d.y, d.z * max / h);
         double y = home.y + d.y;
-        if (!Double.isNaN(floorY)) y = Mth.clamp(y, floorY + 1.6, ceilY - 6.0);
+        // the vault comes down towards the walls
+        double low = arena ? 9 * h * h / (arenaR * arenaR) : 0;
+        if (!Double.isNaN(floorY)) y = Mth.clamp(y, floorY + 1.6, ceilY - 6 - low);
         return new Vec3(home.x + d.x, y, home.z + d.z);
     }
 

@@ -1,6 +1,6 @@
 package com.eygarxion.eygarsbosses.elderguardian.mixin;
 
-import com.eygarxion.eygarsbosses.elderguardian.world.MonumentGuard;
+import com.eygarxion.eygarsbosses.elderguardian.world.GuardedRegion;
 import com.eygarxion.eygarsbosses.elderguardian.world.MonumentLocator;
 
 import net.minecraft.world.level.StructureManager;
@@ -16,15 +16,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ChunkGenerator.class)
 public abstract class WorldGenDecorationMixin {
     @Inject(method = "applyBiomeDecoration", at = @At("HEAD"))
-    private void eygarsGuardian$guardOn(
+    private void eygarsGuardian$guard(
             WorldGenLevel level, ChunkAccess chunk, StructureManager sm, CallbackInfo ci) {
-        MonumentGuard.end();
-        MonumentGuard.begin(MonumentLocator.around(sm, chunk.getPos()));
-    }
-
-    @Inject(method = "applyBiomeDecoration", at = @At("RETURN"))
-    private void eygarsGuardian$guardOff(
-            WorldGenLevel level, ChunkAccess chunk, StructureManager sm, CallbackInfo ci) {
-        MonumentGuard.end();
+        if (level instanceof GuardedRegion region)
+            region.eygarsGuardian$guard(MonumentLocator.around(sm, chunk.getPos()));
     }
 }
